@@ -1,0 +1,106 @@
+{
+  "name": "Coaching",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "lob_name": {
+      "type": "string"
+    },
+    "transaction_type_name": {
+      "type": "string"
+    },
+    "evaluation_id": {
+      "type": "string"
+    },
+    "assigned_coach_id": {
+      "type": "string"
+    },
+    "assigned_coach_name": {
+      "type": "string"
+    },
+    "team_leader_id": {
+      "type": "string"
+    },
+    "team_leader_name": {
+      "type": "string"
+    },
+    "quality_coach_id": {
+      "type": "string"
+    },
+    "quality_coach_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed",
+        "overdue",
+        "cancelled"
+      ],
+      "default": "pending"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sla_status": {
+      "type": "string",
+      "enum": [
+        "within_sla",
+        "outside_sla",
+        "overdue",
+        "n/a"
+      ],
+      "default": "within_sla"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
+    "strengths": {
+      "type": "string"
+    },
+    "weaknesses": {
+      "type": "string"
+    },
+    "details": {
+      "type": "string"
+    },
+    "action_plan": {
+      "type": "string"
+    },
+    "completion_date": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "agent_id"
+  ]
+}

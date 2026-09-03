@@ -1,0 +1,29 @@
+{
+  "name": "EvaluationForm",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Form Name"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "archived"
+      ],
+      "default": "active"
+    },
+    "current_version": {
+      "type": "string",
+      "default": "1.0"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

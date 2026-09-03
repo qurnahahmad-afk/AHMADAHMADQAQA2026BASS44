@@ -1,0 +1,32 @@
+{
+  "name": "DataClearanceLog",
+  "type": "object",
+  "properties": {
+    "administrator_name": {
+      "type": "string"
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "date_filter": {
+      "type": "string",
+      "format": "date"
+    },
+    "records_deleted": {
+      "type": "number",
+      "default": 0
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "modules",
+    "date_filter",
+    "reason"
+  ]
+}

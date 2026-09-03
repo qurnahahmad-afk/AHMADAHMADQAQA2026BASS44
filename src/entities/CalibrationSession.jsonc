@@ -1,0 +1,80 @@
+{
+  "name": "CalibrationSession",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "transaction_type_id": {
+      "type": "string"
+    },
+    "transaction_type_name": {
+      "type": "string"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "form_id": {
+      "type": "string"
+    },
+    "expert_id": {
+      "type": "string"
+    },
+    "expert_name": {
+      "type": "string"
+    },
+    "coach_team_leader_id": {
+      "type": "string"
+    },
+    "coach_team_leader_name": {
+      "type": "string"
+    },
+    "participant_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "completed",
+        "recalibration_required"
+      ],
+      "default": "open"
+    },
+    "tolerance": {
+      "type": "number",
+      "default": 2
+    },
+    "calibration_result": {
+      "type": "string",
+      "enum": [
+        "calibrated",
+        "not_calibrated",
+        "pending"
+      ],
+      "default": "pending"
+    },
+    "calibration_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_id",
+    "case_id"
+  ]
+}

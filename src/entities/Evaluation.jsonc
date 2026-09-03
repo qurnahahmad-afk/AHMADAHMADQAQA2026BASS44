@@ -1,0 +1,139 @@
+{
+  "name": "Evaluation",
+  "type": "object",
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "title": "Case ID"
+    },
+    "interaction_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string",
+      "title": "Agent"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "employee_code": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "lob_name": {
+      "type": "string"
+    },
+    "transaction_type_id": {
+      "type": "string"
+    },
+    "transaction_type_name": {
+      "type": "string"
+    },
+    "evaluator_id": {
+      "type": "string"
+    },
+    "evaluator_name": {
+      "type": "string"
+    },
+    "form_id": {
+      "type": "string"
+    },
+    "scorecard_version_id": {
+      "type": "string"
+    },
+    "scorecard_version": {
+      "type": "string"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_seconds": {
+      "type": "number"
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Scorecard metadata: RCA, Service Mapping, FCR, CSAT/DSAT, AHT, Hold, Sub-Type, Ticket Type, call details, feedback",
+      "default": {}
+    },
+    "overall_score": {
+      "type": "number"
+    },
+    "customer_critical_accuracy": {
+      "type": "number"
+    },
+    "business_critical_accuracy": {
+      "type": "number"
+    },
+    "compliance": {
+      "type": "number"
+    },
+    "non_critical_accuracy": {
+      "type": "number"
+    },
+    "non_critical_error_count": {
+      "type": "number",
+      "default": 0
+    },
+    "has_customer_critical": {
+      "type": "boolean",
+      "default": false
+    },
+    "has_business_critical": {
+      "type": "boolean",
+      "default": false
+    },
+    "has_compliance_error": {
+      "type": "boolean",
+      "default": false
+    },
+    "final_result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "default": "passed"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "completed",
+        "edited"
+      ],
+      "default": "in_progress"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "case_id",
+    "agent_id",
+    "project_id"
+  ]
+}

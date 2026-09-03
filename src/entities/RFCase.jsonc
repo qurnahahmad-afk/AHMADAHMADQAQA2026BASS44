@@ -1,0 +1,164 @@
+{
+  "name": "RFCase",
+  "type": "object",
+  "properties": {
+    "agent_id": {
+      "type": "string"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "employee_code": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number",
+      "default": 1
+    },
+    "trigger_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "triggering_evaluations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "triggering_case_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "triggering_error_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "lob_name": {
+      "type": "string"
+    },
+    "transaction_type_name": {
+      "type": "string"
+    },
+    "queue_status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "removed_from_queue",
+        "returned_to_queue"
+      ],
+      "default": "removed_from_queue"
+    },
+    "assigned_quality_id": {
+      "type": "string"
+    },
+    "assigned_quality_name": {
+      "type": "string"
+    },
+    "assigned_otl_id": {
+      "type": "string"
+    },
+    "assigned_otl_name": {
+      "type": "string"
+    },
+    "assigned_coach_id": {
+      "type": "string"
+    },
+    "assigned_coach_name": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "default": "Detected"
+    },
+    "current_stage": {
+      "type": "string",
+      "enum": [
+        "detected",
+        "coaching_pending",
+        "coaching_completed",
+        "assessment_pending",
+        "assessment_submitted",
+        "assessment_passed",
+        "assessment_failed",
+        "eval_request_pending",
+        "eval_request_waiting",
+        "eval_in_progress",
+        "eval_passed",
+        "eval_failed",
+        "training_shadowing_created",
+        "training_shadowing_active",
+        "closed"
+      ],
+      "default": "detected"
+    },
+    "coaching_id": {
+      "type": "string"
+    },
+    "assessment_id": {
+      "type": "string"
+    },
+    "evaluation_id": {
+      "type": "string"
+    },
+    "eval_request_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eval_available_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eval_remarks": {
+      "type": "string"
+    },
+    "training_shadowing_created": {
+      "type": "boolean",
+      "default": false
+    },
+    "training_shadowing_active": {
+      "type": "boolean",
+      "default": false
+    },
+    "training_shadowing_triggered_eval": {
+      "type": "string"
+    },
+    "operations_confirmed": {
+      "type": "boolean",
+      "default": false
+    },
+    "operations_confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workflow_history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "agent_id"
+  ]
+}

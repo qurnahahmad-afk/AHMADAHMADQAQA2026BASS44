@@ -1,0 +1,50 @@
+{
+  "name": "RFAction",
+  "type": "object",
+  "properties": {
+    "rf_case_id": {
+      "type": "string"
+    },
+    "action_type": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed"
+      ],
+      "default": "pending"
+    },
+    "assigned_to_id": {
+      "type": "string"
+    },
+    "assigned_to_name": {
+      "type": "string"
+    },
+    "order": {
+      "type": "number"
+    },
+    "details": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "rf_case_id",
+    "action_type"
+  ]
+}

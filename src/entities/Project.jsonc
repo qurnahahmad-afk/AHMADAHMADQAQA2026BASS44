@@ -1,0 +1,67 @@
+{
+  "name": "Project",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "title": "Project Name"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "archived"
+      ],
+      "default": "active"
+    },
+    "scoring_config": {
+      "type": "object",
+      "properties": {
+        "base_pass": {
+          "type": "number",
+          "default": 100
+        },
+        "base_fail": {
+          "type": "number",
+          "default": 30
+        },
+        "softskill_penalty": {
+          "type": "number",
+          "default": 5
+        },
+        "softskill_fail_threshold": {
+          "type": "number",
+          "default": 4
+        }
+      },
+      "default": {}
+    },
+    "evaluation_form_id": {
+      "type": "string",
+      "title": "Default Evaluation Form"
+    },
+    "validation_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

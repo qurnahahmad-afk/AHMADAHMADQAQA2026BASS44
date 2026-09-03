@@ -1,0 +1,32 @@
+{
+  "name": "EvaluationFormVersion",
+  "type": "object",
+  "properties": {
+    "form_id": {
+      "type": "string",
+      "title": "Evaluation Form"
+    },
+    "version": {
+      "type": "string"
+    },
+    "structure": {
+      "type": "object",
+      "description": "Dynamic scorecard structure: sections, attributes, options, formulas, weights"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "import_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "form_id",
+    "version"
+  ]
+}

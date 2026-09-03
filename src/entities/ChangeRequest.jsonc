@@ -1,0 +1,74 @@
+{
+  "name": "ChangeRequest",
+  "type": "object",
+  "properties": {
+    "requester_id": {
+      "type": "string"
+    },
+    "requester_name": {
+      "type": "string"
+    },
+    "change_type": {
+      "type": "string"
+    },
+    "target_page": {
+      "type": "string"
+    },
+    "target_tab": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "business_reason": {
+      "type": "string"
+    },
+    "expected_result": {
+      "type": "string"
+    },
+    "ai_analysis": {
+      "type": "string"
+    },
+    "impact_analysis": {
+      "type": "string"
+    },
+    "change_plan": {
+      "type": "string"
+    },
+    "recommended_permission": {
+      "type": "string"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "low"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "submitted",
+        "ai_analysis",
+        "awaiting_approval",
+        "approved",
+        "applying",
+        "applied",
+        "failed",
+        "rejected",
+        "rolled_back"
+      ],
+      "default": "draft"
+    },
+    "version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "change_type",
+    "description"
+  ]
+}

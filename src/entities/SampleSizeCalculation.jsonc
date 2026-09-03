@@ -1,0 +1,68 @@
+{
+  "name": "SampleSizeCalculation",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "title": "Project"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string",
+      "title": "LOB"
+    },
+    "lob_name": {
+      "type": "string"
+    },
+    "manager_name": {
+      "type": "string",
+      "title": "Manager Name"
+    },
+    "population_size": {
+      "type": "number",
+      "title": "Population Size (N)",
+      "description": "Total count of transactions/occurrences to sample from"
+    },
+    "hpd": {
+      "type": "number",
+      "title": "Historical Proportion Defective %",
+      "description": "Percent of defects from historical performance (max 50). e.g. 25 for 25%"
+    },
+    "precision": {
+      "type": "number",
+      "title": "Precision %",
+      "description": "Statistical plus/minus band. e.g. 5 for 5%"
+    },
+    "degree_of_confidence": {
+      "type": "number",
+      "title": "Degree of Confidence %",
+      "description": "e.g. 95 for 95%"
+    },
+    "sample_size": {
+      "type": "number",
+      "title": "Sample Size (n)"
+    },
+    "month": {
+      "type": "string",
+      "title": "Month"
+    },
+    "year": {
+      "type": "string",
+      "title": "Year"
+    },
+    "monitoring_type": {
+      "type": "string",
+      "title": "Monitoring Type"
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "project_id",
+    "lob_id"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "name": "RandomizationTransaction",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "lob_name": {
+      "type": "string"
+    },
+    "transaction_id": {
+      "type": "string",
+      "title": "Transaction ID"
+    },
+    "transaction_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Transaction Date"
+    },
+    "uploaded_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "selected_for_evaluation": {
+      "type": "boolean",
+      "default": false
+    },
+    "assigned_to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "assigned_to_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "assignment_id": {
+      "type": "string"
+    },
+    "evaluated": {
+      "type": "boolean",
+      "default": false
+    },
+    "evaluation_id": {
+      "type": "string"
+    },
+    "monitoring_type": {
+      "type": "string"
+    },
+    "assignment_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sample_size_calc_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_id",
+    "lob_id",
+    "transaction_id"
+  ]
+}

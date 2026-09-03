@@ -1,0 +1,107 @@
+{
+  "name": "Exam",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "exam_type": {
+      "type": "string"
+    },
+    "month": {
+      "type": "string"
+    },
+    "year": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "transaction_type_id": {
+      "type": "string"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number"
+    },
+    "passing_score": {
+      "type": "number",
+      "default": 90
+    },
+    "max_attempts": {
+      "type": "number",
+      "default": 1
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "randomize_questions": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "scheduled",
+        "published",
+        "active",
+        "closed",
+        "completed",
+        "archived"
+      ],
+      "default": "draft"
+    },
+    "version": {
+      "type": "string",
+      "default": "1.0"
+    },
+    "assignment_scope": {
+      "type": "string",
+      "enum": [
+        "entire_lob",
+        "selected_agents",
+        "entire_project"
+      ],
+      "default": "entire_lob"
+    },
+    "assigned_agent_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "creator_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "project_id"
+  ]
+}

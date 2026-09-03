@@ -1,0 +1,8 @@
+{
+  "name": "QMaster QMS",
+  "description": "Quality Management System for evaluations, agent performance, coaching, calibration, and audit logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

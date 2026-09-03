@@ -1,0 +1,29 @@
+{
+  "name": "CodeFile",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "title": "File Path",
+      "description": "Full path relative to project root, e.g. src/App.jsx"
+    },
+    "category": {
+      "type": "string",
+      "title": "Category",
+      "description": "Top-level folder: src, base44, config, etc."
+    },
+    "content": {
+      "type": "string",
+      "title": "File Content"
+    },
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "jsx, js, ts, css, json, html, md"
+    }
+  },
+  "required": [
+    "path",
+    "content"
+  ]
+}

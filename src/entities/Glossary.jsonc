@@ -1,0 +1,29 @@
+{
+  "name": "Glossary",
+  "type": "object",
+  "properties": {
+    "system_key": {
+      "type": "string"
+    },
+    "default_name": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "module": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "system_key",
+    "default_name"
+  ]
+}

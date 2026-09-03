@@ -1,0 +1,77 @@
+{
+  "name": "ExamAttempt",
+  "type": "object",
+  "properties": {
+    "exam_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "agent_name": {
+      "type": "string"
+    },
+    "attempt_number": {
+      "type": "number",
+      "default": 1
+    },
+    "is_retest": {
+      "type": "boolean",
+      "default": false
+    },
+    "original_exam_id": {
+      "type": "string"
+    },
+    "start_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "default": []
+    },
+    "score": {
+      "type": "number"
+    },
+    "max_score": {
+      "type": "number"
+    },
+    "percentage": {
+      "type": "number"
+    },
+    "passing_score": {
+      "type": "number"
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "in_progress"
+      ],
+      "default": "in_progress"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "submitted",
+        "passed",
+        "failed"
+      ],
+      "default": "not_started"
+    }
+  },
+  "required": [
+    "exam_id",
+    "agent_id"
+  ]
+}

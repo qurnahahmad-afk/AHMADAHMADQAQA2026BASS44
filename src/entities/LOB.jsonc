@@ -1,0 +1,37 @@
+{
+  "name": "LOB",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "title": "Project"
+    },
+    "name": {
+      "type": "string",
+      "title": "LOB Name"
+    },
+    "code": {
+      "type": "string",
+      "title": "LOB Code"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active"
+    },
+    "evaluation_form_id": {
+      "type": "string",
+      "title": "Assigned Evaluation Form"
+    }
+  },
+  "required": [
+    "project_id",
+    "name"
+  ]
+}

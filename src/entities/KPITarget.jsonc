@@ -1,0 +1,36 @@
+{
+  "name": "KPITarget",
+  "type": "object",
+  "properties": {
+    "kpi": {
+      "type": "string"
+    },
+    "target": {
+      "type": "number"
+    },
+    "warning_threshold": {
+      "type": "number"
+    },
+    "critical_threshold": {
+      "type": "number"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "effective_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "kpi",
+    "target"
+  ]
+}

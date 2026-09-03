@@ -1,0 +1,22 @@
+{
+  "name": "ProjectTransactionType",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string"
+    },
+    "lob_id": {
+      "type": "string"
+    },
+    "transaction_type_id": {
+      "type": "string"
+    },
+    "evaluation_form_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_id",
+    "transaction_type_id"
+  ]
+}
