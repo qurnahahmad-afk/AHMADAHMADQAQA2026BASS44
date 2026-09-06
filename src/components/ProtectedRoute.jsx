@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 const DefaultFallback = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -10,7 +9,8 @@ const DefaultFallback = () => (
 );
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
+  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth, user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!authChecked && !isLoadingAuth) {
@@ -22,15 +22,14 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     return fallback;
   }
 
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    }
+  if (authError || !isAuthenticated) {
     return unauthenticatedElement;
   }
 
-  if (!isAuthenticated) {
-    return unauthenticatedElement;
+  // Force password change if admin set the flag
+  if (user?.force_password_change && window.location.pathname !== '/change-password') {
+    navigate('/change-password', { replace: true });
+    return null;
   }
 
   return <Outlet />;

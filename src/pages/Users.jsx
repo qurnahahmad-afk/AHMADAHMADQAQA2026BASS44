@@ -10,14 +10,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Upload, Search, Pencil, Shield, Mail, FileSpreadsheet, Trash2, Eye, KeyRound, Plus, Save, Copy, Check, EyeOff, Lock, UserX, AlertTriangle, RefreshCw } from "lucide-react";
+import { Upload, Search, Pencil, Shield, Mail, FileSpreadsheet, Trash2, Eye, KeyRound, Plus, Save, Copy, Check, EyeOff, Lock, UserX, AlertTriangle, RefreshCw, Wand2 } from "lucide-react";
 import UploadUsersModal from "@/components/users/UploadUsersModal";
 
 const AVATAR_COLORS = ["bg-rose-500", "bg-orange-500", "bg-amber-500", "bg-emerald-500", "bg-teal-500", "bg-sky-500", "bg-indigo-500", "bg-violet-500", "bg-fuchsia-500", "bg-pink-500"];
 const colorFor = (name) => { const n = (name || "?").toUpperCase().charCodeAt(0) || 0; return AVATAR_COLORS[n % AVATAR_COLORS.length]; };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "—");
-const TEMPLATE_HEADERS = ["Full Name", "Email", "Role", "Project", "LOB", "Password"];
-const EXAMPLE_ROW = ["John Smith", "john.smith@example.com", "Agent", "Customer Support Global", "Inbound Voice Support", "Pass@1234"];
+const TEMPLATE_HEADERS = ["First Name", "Last Name", "Email", "Role", "Project", "LOB", "Password"];
+const EXAMPLE_ROW = ["John", "Smith", "John.Smith@crystel.co", "Agent", "Customer Support Global", "Inbound Voice Support", "Pass@1234"];
 
 export default function Users() {
   const { profile } = useProfile();
@@ -35,18 +35,21 @@ export default function Users() {
   const [tab, setTab] = useState("users");
   const [clearOpen, setClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
-  const [resending, setResending] = useState(null);
   const [roleModal, setRoleModal] = useState(null);
 
   const load = async () => {
-    const [u, p, r] = await resilientAll([
-      base44.entities.UserProfile.list("-created_date", 500),
-      base44.entities.Project.filter({ status: "active" }),
-      base44.entities.Role.list(),
-    ]);
-    setUsers(u || []);
-    setProjects(p || []);
-    setRoles(r || []);
+    try {
+      const [u, p, r] = await resilientAll([
+        base44.entities.UserProfile.list("-created_date", 500),
+        base44.entities.Project.filter({ status: "active" }),
+        base44.entities.Role.list(),
+      ]);
+      setUsers(u || []);
+      setProjects(p || []);
+      setRoles(r || []);
+    } catch (e) {
+      console.warn("Failed to load user data:", e);
+    }
   };
 
   usePolledData(load);
@@ -71,36 +74,11 @@ export default function Users() {
     URL.revokeObjectURL(url);
   };
 
-  const dataClearance = async () => {
-    setClearing(true);
-    try {
-      const inactive = users.filter((u) => u.status === "inactive");
-      if (inactive.length) await base44.entities.UserProfile.deleteMany({ status: "inactive" });
-      await logAudit({ action: "Data clearance", module: "Users", new_value: { removed: inactive.length } });
-      setClearOpen(false);
-      load();
-    } catch (e) {
-      alert("Clearance failed: " + (e.message || e));
-    } finally {
-      setClearing(false);
-    }
-  };
-
   const handleDeleteUser = async () => {
     if (!deleteUserModal) return;
     setDeleting(true);
     try {
-      await base44.entities.UserProfile.delete(deleteUserModal.id);
-      await logAudit({
-        action: "User deleted",
-        module: "Users",
-        record_id: deleteUserModal.id,
-        previous_value: {
-          full_name: deleteUserModal.full_name,
-          email: deleteUserModal.email,
-          role: deleteUserModal.role,
-        },
-      });
+      await base44.adminApi.deleteUser(deleteUserModal.id);
       setDeleteUserModal(null);
       load();
     } catch (e) {
@@ -111,92 +89,62 @@ export default function Users() {
   };
 
   const saveUser = async (data) => {
-    if (modal?.id) {
-      const roleChanged = modal.role !== data.role;
-      const updates = {
-        full_name: data.full_name,
-        role: data.role,
-        project_ids: data.project_ids || [],
-        lob_ids: data.lob_ids || [],
-      };
-      if (data.password) {
-        updates.password = data.password;
-        updates.password_updated = new Date().toISOString();
-        await base44.auth.setUserPassword(modal.email, data.password);
-      }
-      if (roleChanged) {
-        updates.permissions = getDefaultPermissions(data.role);
-      }
-      await base44.entities.UserProfile.update(modal.id, updates);
-      await logAudit({ action: "User edited", module: "Users", record_id: modal.id, new_value: updates });
-    } else {
-      let inviteError = null;
-      try {
-        await base44.users.inviteUser(data.email, data.role === "Administrator" ? "admin" : "user");
-      } catch (e) { inviteError = e; }
-      
-      const effectivePassword = data.password || "TempPass123!";
-      await base44.auth.setUserPassword(data.email, effectivePassword);
-
-      const allUsers = await base44.entities.User.list();
-      const acct = allUsers.find((x) => x.email === data.email);
-      const created = await base44.entities.UserProfile.create({
-        user_id: acct?.id || data.email,
-        full_name: data.full_name,
-        email: data.email,
-        role: data.role,
-        password: effectivePassword,
-        password_updated: new Date().toISOString(),
-        project_ids: data.project_ids || [],
-        lob_ids: data.lob_ids || [],
-        permissions: getDefaultPermissions(data.role),
-        status: "active",
-      });
-      
-      const verified = await base44.entities.UserProfile.get(created.id);
-      const assignedRole = verified?.role || data.role;
-      const roleMatch = assignedRole === data.role;
-      await logAudit({ action: "User created", module: "Users", record_id: created.id, new_value: { ...data, role_verified: roleMatch } });
-      if (acct) await notifyUser(acct.id, "Account Created", `Welcome ${data.full_name}, your account has been created with role: ${data.role}.`, "user", created.id, "UserProfile");
-      
-      const msg = inviteError
-        ? `User profile created with role: ${data.role}.\nPassword set and active.\n(Note: Email invite service returned: ${inviteError.message || inviteError})`
-        : `User account created successfully for ${data.email}.\nRole assigned: ${data.role}\nPassword active and ready for login.`;
-      alert(msg);
-    }
-    setModal(null);
-    load();
-  };
-
-  const resendInvite = async (u) => {
-    setResending(u.id);
     try {
-      const verified = await base44.entities.UserProfile.get(u.id);
-      const currentRole = verified?.role || u.role;
-      if (currentRole !== u.role) {
-        await base44.entities.UserProfile.update(u.id, { role: u.role, permissions: getDefaultPermissions(u.role) });
+      if (modal?.id) {
+        await base44.adminApi.updateUser({
+          profile_id: modal.id,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          role: data.role,
+          project_ids: data.project_ids || [],
+          lob_ids: data.lob_ids || [],
+          status: data.status,
+        });
+        if (data.password) {
+          await base44.adminApi.resetPassword(modal.user_id, data.password);
+        }
+      } else {
+        await base44.adminApi.createUser({
+          first_name: data.first_name,
+          last_name: data.last_name,
+          email: data.email,
+          password: data.password,
+          role: data.role,
+          project_ids: data.project_ids || [],
+          lob_ids: data.lob_ids || [],
+          status: data.status || "active",
+        });
+        alert(`User account created successfully for ${data.email}.\nRole assigned: ${data.role}\nThe user will be prompted to change their password on first login.`);
       }
-      await base44.users.inviteUser(u.email, u.role === "Administrator" ? "admin" : "user");
-      await logAudit({ action: "Invite resent", module: "Users", record_id: u.id, new_value: { email: u.email, role: u.role, role_verified: currentRole === u.role } });
-      alert(`Invitation re-sent to ${u.email}.\nRole: ${u.role}\nPermissions: ${getDefaultPermissions(u.role).length} permissions.`);
+      setModal(null);
+      load();
     } catch (e) {
-      alert(`Failed to re-send invite: ${e.message || "Unknown error"}`);
+      alert("Failed to save user: " + (e.message || e));
     }
-    setResending(null);
   };
 
   const toggleStatus = async (u) => {
     const status = u.status === "active" ? "inactive" : "active";
-    await base44.entities.UserProfile.update(u.id, { status });
-    await logAudit({ action: status === "active" ? "User activated" : "User deactivated", module: "Users", record_id: u.id, previous_value: { status: u.status }, new_value: { status } });
-    load();
+    try {
+      await base44.adminApi.toggleStatus(u.id, status);
+      load();
+    } catch (e) {
+      alert("Failed to toggle status: " + (e.message || e));
+    }
   };
 
   const savePermissions = async (perms, projectIds) => {
-    await base44.entities.UserProfile.update(permModal.id, { permissions: perms, project_ids: projectIds });
-    await logAudit({ action: "Permission changed", module: "Users", record_id: permModal.id, new_value: { permissions: perms, project_ids: projectIds } });
-    setPermModal(null);
-    load();
+    try {
+      await base44.adminApi.updateUser({
+        profile_id: permModal.id,
+        permissions: perms,
+        project_ids: projectIds,
+      });
+      setPermModal(null);
+      load();
+    } catch (e) {
+      alert("Failed to save permissions: " + (e.message || e));
+    }
   };
 
   const getRolePerms = (r) => {
@@ -205,19 +153,18 @@ export default function Users() {
   };
 
   const saveRole = async (roleName, perms) => {
-    const existing = roles.find((r) => r.name === roleName);
-    if (existing) {
-      await base44.entities.Role.update(existing.id, { permissions: perms });
-    } else {
-      await base44.entities.Role.create({ name: roleName, permissions: perms, is_system: true });
+    try {
+      const existing = roles.find((r) => r.name === roleName);
+      if (existing) {
+        await base44.entities.Role.update(existing.id, { permissions: perms });
+      } else {
+        await base44.entities.Role.create({ name: roleName, permissions: perms, is_system: true });
+      }
+      setRoleModal(null);
+      load();
+    } catch (e) {
+      alert("Failed to save role: " + (e.message || e));
     }
-    const roleUsers = users.filter((u) => u.role === roleName);
-    if (roleUsers.length) {
-      await base44.entities.UserProfile.bulkUpdate(roleUsers.map((u) => ({ id: u.id, permissions: perms })));
-    }
-    await logAudit({ action: "Role permissions updated", module: "Users", new_value: { role: roleName, permissions: perms } });
-    setRoleModal(null);
-    load();
   };
 
   return (
@@ -290,9 +237,6 @@ export default function Users() {
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Reset Password" onClick={() => setResetPassModal(u)}>
                                 <KeyRound size={14} className="text-amber-600" />
                               </Button>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Resend Invite" onClick={() => resendInvite(u)} disabled={resending === u.id}>
-                                <Mail size={14} className="text-slate-600" />
-                              </Button>
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Edit User" onClick={() => setModal(u)}>
                                 <Pencil size={14} className="text-slate-600" />
                               </Button>
@@ -302,22 +246,10 @@ export default function Users() {
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title="Permissions & Projects" onClick={() => setPermModal(u)}>
                                 <Shield size={14} className="text-indigo-600" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                                title={u.status === "active" ? "Deactivate" : "Activate"}
-                                onClick={() => toggleStatus(u)}
-                              >
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0" title={u.status === "active" ? "Deactivate" : "Activate"} onClick={() => toggleStatus(u)}>
                                 <RefreshCw size={13} className="text-slate-500" />
                               </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 hover:bg-rose-50"
-                                title="Delete User"
-                                onClick={() => setDeleteUserModal(u)}
-                              >
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-rose-50" title="Delete User" onClick={() => setDeleteUserModal(u)}>
                                 <Trash2 size={14} className="text-rose-600" />
                               </Button>
                             </div>
@@ -334,9 +266,9 @@ export default function Users() {
         </TabsContent>
 
         <TabsContent value="roles" className="space-y-4">
-          <p className="text-xs text-slate-500">Click a role to edit its default permissions. Administrators have all permissions. Individual user permissions can be customized via the Permissions action.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {ROLES.filter((r) => r !== "Administrator").map((r) => {
+          <p className="text-xs text-slate-500">Click a role to edit its default permissions. Super Admin and Admin have all permissions. Individual user permissions can be customized via the Permissions action.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {ROLES.filter((r) => r !== "Super Admin" && r !== "Admin").map((r) => {
               const rolePerms = getRolePerms(r);
               return (
                 <div key={r} className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
@@ -394,7 +326,6 @@ export default function Users() {
                   <th className="py-3 px-4">Email</th>
                   <th className="py-3 px-4">Role</th>
                   <th className="py-3 px-4">Sent</th>
-                  <th className="py-3 px-4">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -404,10 +335,9 @@ export default function Users() {
                     <td className="py-2.5 px-4 text-slate-600">{u.email}</td>
                     <td className="py-2.5 px-4"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{u.role}</span></td>
                     <td className="py-2.5 px-4 text-slate-500">{fmtDate(u.created_date)}</td>
-                    <td className="py-2.5 px-4">{canManage && <Button variant="outline" size="sm" onClick={() => resendInvite(u)} disabled={resending === u.id}><Mail size={14} className="mr-1" /> Resend</Button>}</td>
                   </tr>
                 ))}
-                {pendingInvites.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-slate-400">No pending invitations.</td></tr>}
+                {pendingInvites.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-slate-400">No pending invitations.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -420,7 +350,6 @@ export default function Users() {
       {roleModal && <RoleModal roleData={roleModal} onClose={() => setRoleModal(null)} onSave={saveRole} />}
       {resetPassModal && <ResetPasswordDialog user={resetPassModal} onClose={() => setResetPassModal(null)} onCompleted={load} />}
 
-      {/* Delete User Confirmation Dialog */}
       <Dialog open={!!deleteUserModal} onOpenChange={(o) => { if (!o) setDeleteUserModal(null); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -446,13 +375,7 @@ export default function Users() {
         </DialogContent>
       </Dialog>
 
-      <UploadUsersModal
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        existingEmails={users.map((u) => (u.email || "").toLowerCase())}
-        projects={projects}
-        onCompleted={load}
-      />
+      <UploadUsersModal open={importOpen} onClose={() => setImportOpen(false)} existingEmails={users.map((u) => (u.email || "").toLowerCase())} projects={projects} onCompleted={load} />
 
       <Dialog open={clearOpen} onOpenChange={setClearOpen}>
         <DialogContent>
@@ -460,7 +383,7 @@ export default function Users() {
           <DialogDescription>This permanently removes {inactiveCount} inactive user profile record(s). Active users are not affected. This cannot be undone.</DialogDescription>
           <DialogFooter>
             <Button variant="outline" onClick={() => setClearOpen(false)}>Cancel</Button>
-            <Button variant="destructive" disabled={clearing || inactiveCount === 0} onClick={dataClearance}>{clearing ? "Clearing..." : "Clear Inactive"}</Button>
+            <Button variant="destructive" disabled={clearing || inactiveCount === 0} onClick={async () => { setClearing(true); try { for (const u of users.filter((u) => u.status === "inactive")) { await base44.adminApi.deleteUser(u.id); } setClearOpen(false); load(); } catch (e) { alert("Clearance failed: " + (e.message || e)); } finally { setClearing(false); } }}>{clearing ? "Clearing..." : "Clear Inactive"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -469,14 +392,18 @@ export default function Users() {
 }
 
 function UserModal({ user, projects, onClose, onSave }) {
-  const [full_name, setFn] = useState(user.full_name || "");
+  const [first_name, setFn] = useState(user.first_name || "");
+  const [last_name, setLn] = useState(user.last_name || "");
   const [email, setEmail] = useState(user.email || "");
+  const [emailManuallyEdited, setEmailManuallyEdited] = useState(!!user.email);
   const [role, setRole] = useState(user.role || "Agent");
+  const [status, setStatus] = useState(user.status || "active");
   const [projectId, setProjectId] = useState(user.project_ids?.[0] || "");
   const [lobId, setLobId] = useState(user.lob_ids?.[0] || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [lobs, setLobs] = useState([]);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     if (projectId) {
@@ -487,19 +414,65 @@ function UserModal({ user, projects, onClose, onSave }) {
     }
   }, [projectId]);
 
+  const generateEmail = async () => {
+    if (!first_name || !last_name) return;
+    setGenerating(true);
+    try {
+      const result = await base44.adminApi.generateEmail(first_name, last_name);
+      setEmail(result.email);
+      setEmailManuallyEdited(false);
+    } catch (e) {
+      const base = `${first_name}.${last_name}@crystel.co`.toLowerCase();
+      setEmail(base);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
+    setEmailManuallyEdited(true);
+  };
+
+  const handleNameBlur = () => {
+    if (!emailManuallyEdited && first_name && last_name && !user.id) {
+      generateEmail();
+    }
+  };
+
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-lg">
         <DialogHeader><DialogTitle>{user.id ? "Edit" : "Add"} User</DialogTitle></DialogHeader>
         <div className="space-y-3">
-          <div><Label>Full Name</Label><Input value={full_name} onChange={(e) => setFn(e.target.value)} placeholder="e.g. Sarah Jenkins" /></div>
-          <div><Label>Email</Label><Input value={email} disabled={!!user.id} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="user@example.com" /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>First Name</Label>
+              <Input value={first_name} onChange={(e) => setFn(e.target.value)} onBlur={handleNameBlur} placeholder="e.g. Ahmad" />
+            </div>
+            <div>
+              <Label>Last Name</Label>
+              <Input value={last_name} onChange={(e) => setLn(e.target.value)} onBlur={handleNameBlur} placeholder="e.g. Qurnah" />
+            </div>
+          </div>
+          <div>
+            <Label>Email (Auto-generated)</Label>
+            <div className="flex gap-2">
+              <Input value={email} onChange={handleEmailChange} disabled={!!user.id} type="email" placeholder="firstname.lastname@crystel.co" className="flex-1" />
+              {!user.id && (
+                <Button type="button" variant="outline" size="sm" onClick={generateEmail} disabled={generating || !first_name || !last_name} title="Generate email from name">
+                  {generating ? <RefreshCw size={14} className="animate-spin" /> : <Wand2 size={14} />}
+                </Button>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-500 mt-1">Format: FirstName.LastName@crystel.co. Duplicates auto-handled (e.g. FirstName.LastName2@crystel.co).</p>
+          </div>
           <div><Label>Role</Label>
             <Select value={role} onValueChange={setRole}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
               {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
             </SelectContent></Select>
           </div>
-          <div><Label>Project Name</Label>
+          <div><Label>Project / Client</Label>
             <Select value={projectId} onValueChange={setProjectId}><SelectTrigger><SelectValue placeholder="Select project" /></SelectTrigger><SelectContent>
               {projects.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
             </SelectContent></Select>
@@ -509,27 +482,32 @@ function UserModal({ user, projects, onClose, onSave }) {
               {lobs.map((l) => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
             </SelectContent></Select>
           </div>
-
+          {user.id && (
+            <div><Label>Status</Label>
+              <Select value={status} onValueChange={setStatus}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="inactive">Inactive</SelectItem>
+              </SelectContent></Select>
+            </div>
+          )}
           <div>
-            <Label>{user.id ? "Update Password (Optional)" : "Password"}</Label>
+            <Label>{user.id ? "Update Password (Optional)" : "Initial Password"}</Label>
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={user.id ? "Leave empty to keep current password" : "Enter password or default will be assigned"}
+                placeholder={user.id ? "Leave empty to keep current password" : "Enter initial password (min 8 chars)"}
                 className="pr-10"
+                minLength={user.id ? 0 : 8}
+                required={!user.id}
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
-              >
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              {user.id ? "Enter a new password to immediately update user login access." : "If left empty, a temporary password (TempPass123!) will be activated."}
+              {user.id ? "Enter a new password to reset the user's password." : "The user will be required to change this password on first login."}
             </p>
           </div>
         </div>
@@ -537,10 +515,10 @@ function UserModal({ user, projects, onClose, onSave }) {
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button
             className="bg-emerald-600 hover:bg-emerald-700"
-            disabled={!full_name || !email}
-            onClick={() => onSave({ full_name, email, role, password, project_ids: projectId ? [projectId] : [], lob_ids: lobId ? [lobId] : [] })}
+            disabled={!first_name || !last_name || !email || (!user.id && !password)}
+            onClick={() => onSave({ first_name, last_name, email, role, password, status, project_ids: projectId ? [projectId] : [], lob_ids: lobId ? [lobId] : [] })}
           >
-            Save User
+            {user.id ? "Save Changes" : "Create User"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -557,15 +535,13 @@ function ResetPasswordDialog({ user, onClose, onCompleted }) {
   const generatePassword = () => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
     let pass = "";
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 12; i++) {
       pass += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     setNewPassword(pass);
   };
 
-  useEffect(() => {
-    generatePassword();
-  }, []);
+  useEffect(() => { generatePassword(); }, []);
 
   const handleCopy = () => {
     if (newPassword) {
@@ -576,20 +552,14 @@ function ResetPasswordDialog({ user, onClose, onCompleted }) {
   };
 
   const handleSave = async () => {
-    if (!newPassword || newPassword.length < 4) {
-      alert("Password must be at least 4 characters long.");
+    if (!newPassword || newPassword.length < 8) {
+      alert("Password must be at least 8 characters long.");
       return;
     }
     setSaving(true);
     try {
-      await base44.auth.setUserPassword(user.email, newPassword);
-      await logAudit({
-        action: "User password reset",
-        module: "Users",
-        record_id: user.id,
-        new_value: { email: user.email, updated_by_admin: true },
-      });
-      alert(`Password successfully updated and activated for ${user.full_name} (${user.email}).`);
+      await base44.adminApi.resetPassword(user.user_id, newPassword);
+      alert(`Password successfully reset for ${user.full_name} (${user.email}). The user will be prompted to change it on next login.`);
       onClose();
       onCompleted?.();
     } catch (e) {
@@ -607,27 +577,16 @@ function ResetPasswordDialog({ user, onClose, onCompleted }) {
             <KeyRound size={18} className="text-amber-600" /> Reset Password — {user.full_name}
           </DialogTitle>
           <DialogDescription>
-            Set a new active password for <span className="font-semibold text-slate-800">{user.email}</span>. The user will be able to log in immediately with this password.
+            Set a new password for <span className="font-semibold text-slate-800">{user.email}</span>. The user will be required to change it on next login.
           </DialogDescription>
         </DialogHeader>
-
         <div className="space-y-4 py-2">
           <div>
             <Label className="text-xs font-semibold text-slate-700">New Password</Label>
             <div className="relative mt-1 flex gap-2">
               <div className="relative flex-1">
-                <Input
-                  type={showPassword ? "text" : "password"}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Enter new password"
-                  className="font-mono text-sm pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
-                >
+                <Input type={showPassword ? "text" : "password"} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter new password" className="font-mono text-sm pr-10" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
@@ -637,23 +596,20 @@ function ResetPasswordDialog({ user, onClose, onCompleted }) {
               </Button>
             </div>
           </div>
-
           <div className="flex items-center justify-between">
             <Button type="button" variant="ghost" size="sm" onClick={generatePassword} className="text-xs text-indigo-600">
-              <RefreshCw size={12} className="mr-1" /> Generate New Random Password
+              <RefreshCw size={12} className="mr-1" /> Generate Random Password
             </Button>
           </div>
-
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
             <Lock size={15} className="mt-0.5 shrink-0 text-amber-600" />
-            <span>Make sure to share this new password securely with the user so they can access their account.</span>
+            <span>Make sure to share this password securely with the user. They will be prompted to change it on first login.</span>
           </div>
         </div>
-
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button onClick={handleSave} disabled={saving || !newPassword} className="bg-amber-600 hover:bg-amber-700 text-white">
-            {saving ? "Saving..." : "Set & Activate Password"}
+            {saving ? "Saving..." : "Reset Password"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -687,7 +643,7 @@ function UserViewModal({ user, projects, onClose }) {
           <div><Label className="text-xs text-slate-500">Projects</Label><div className="text-slate-700">{userProjects.map((p) => p.name).join(", ") || "—"}</div></div>
           <div><Label className="text-xs text-slate-500">LOB</Label><div className="text-slate-700">{userLob?.name || "—"}</div></div>
           <div><Label className="text-xs text-slate-500">Created</Label><div className="text-slate-700">{fmtDate(user.created_date)}</div></div>
-          <div><Label className="text-xs text-slate-500">Password Updated</Label><div className="text-slate-700">{user.password_updated ? fmtDate(user.password_updated) : "At setup"}</div></div>
+          <div><Label className="text-xs text-slate-500">Last Login</Label><div className="text-slate-700">{user.last_login ? fmtDate(user.last_login) : "Never"}</div></div>
         </div>
         <DialogFooter><Button onClick={onClose}>Close</Button></DialogFooter>
       </DialogContent>

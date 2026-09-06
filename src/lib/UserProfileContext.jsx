@@ -11,28 +11,24 @@ export function UserProfileProvider({ children }) {
 
   const load = async (retryCount = 0) => {
     if (!user) {
+      setProfile(null);
       setLoading(false);
       return;
     }
     try {
+      // user.profile is already fetched from auth.me() — use it directly
+      if (user.profile) {
+        setProfile(user.profile);
+        setLoading(false);
+        return;
+      }
+      // Fallback: fetch from user_profiles table
       const rows = await base44.entities.UserProfile.filter({ user_id: user.id });
       if (rows && rows.length) {
         setProfile(rows[0]);
-      } else {
-        // auto-create a minimal profile for first login (admin by default if role admin)
-        const created = await base44.entities.UserProfile.create({
-          user_id: user.id,
-          full_name: user.full_name || user.email,
-          email: user.email,
-          role: user.role === "admin" ? "Administrator" : "Agent",
-          permissions: [],
-          status: "active",
-        });
-        setProfile(created);
       }
       setLoading(false);
     } catch (e) {
-      // Retry once after a short delay — handles transient API timing issues on first load
       if (retryCount < 2) {
         setTimeout(() => load(retryCount + 1), 1000);
         return;
@@ -42,7 +38,7 @@ export function UserProfileProvider({ children }) {
     }
   };
 
-  useEffect(() => { load(); }, [user?.id]);
+  useEffect(() => { load(); }, [user?.id, user?.profile?.id]);
 
   return (
     <ProfileContext.Provider value={{ profile, loading, refresh: load }}>

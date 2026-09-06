@@ -1,7 +1,6 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { appParams } from '@/lib/app-params';
-import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
+import { supabase } from '@/lib/supabaseClient';
 
 const AuthContext = createContext();
 
@@ -9,106 +8,81 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-  const [isLoadingPublicSettings, setIsLoadingPublicSettings] = useState(true);
   const [authError, setAuthError] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [appPublicSettings, setAppPublicSettings] = useState(null); // Contains only { id, public_settings }
 
-  useEffect(() => {
-    checkAppState();
-  }, []);
-
-  const checkAppState = async () => {
+  const checkUserAuth = useCallback(async () => {
     try {
-      setIsLoadingPublicSettings(true);
-      setAuthError(null);
-      
-      if (appParams.appId) {
-        try {
-          const appClient = createAxiosClient({
-            baseURL: `/api/apps/public`,
-            headers: {
-              'X-App-Id': appParams.appId
-            },
-            token: appParams.token,
-            interceptResponses: true
-          });
-          const publicSettings = await appClient.get(`/prod/public-settings/by-id/${appParams.appId}`);
-          setAppPublicSettings(publicSettings);
-        } catch (appError) {
-          console.warn('Remote app state check failed, falling back to local mode:', appError);
-          setAppPublicSettings({ id: appParams.appId, public_settings: {} });
-        }
-      } else {
-        setAppPublicSettings({ id: 'local_app', public_settings: {} });
-      }
-
-      await checkUserAuth();
-      setIsLoadingPublicSettings(false);
-    } catch (error) {
-      console.error('Unexpected error:', error);
-      await checkUserAuth();
-      setIsLoadingPublicSettings(false);
-      setIsLoadingAuth(false);
-    }
-  };
-
-  const checkUserAuth = async () => {
-    try {
-      // Now check if the user is authenticated
       setIsLoadingAuth(true);
+      setAuthError(null);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setUser(null);
+        setIsAuthenticated(false);
+        setAuthChecked(true);
+        setIsLoadingAuth(false);
+        return;
+      }
       const currentUser = await base44.auth.me();
       setUser(currentUser);
       setIsAuthenticated(true);
-      setIsLoadingAuth(false);
       setAuthChecked(true);
-    } catch (error) {
-      console.error('User auth check failed:', error);
       setIsLoadingAuth(false);
+    } catch (error) {
+      setUser(null);
       setIsAuthenticated(false);
       setAuthChecked(true);
-      
-      // If user auth fails, it might be an expired token
-      if (error.status === 401 || error.status === 403) {
-        setAuthError({
-          type: 'auth_required',
-          message: 'Authentication required'
-        });
+      setIsLoadingAuth(false);
+      if (error?.status === 401 || error?.status === 403 || error?.message?.includes('not authenticated') || error?.message?.includes('Profile not found') || error?.message?.includes('inactive')) {
+        setAuthError({ type: 'auth_required', message: error.message || 'Authentication required' });
       }
     }
-  };
+  }, []);
 
-  const logout = (shouldRedirect = true) => {
+  useEffect(() => {
+    checkUserAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      (async () => {
+        if (event === 'SIGNED_OUT' || !session) {
+          setUser(null);
+          setIsAuthenticated(false);
+        } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          try {
+            const currentUser = await base44.auth.me();
+            setUser(currentUser);
+            setIsAuthenticated(true);
+            setAuthError(null);
+          } catch (e) {
+            // Profile might not be loaded yet
+          }
+        }
+      })();
+    });
+
+    return () => subscription.unsubscribe();
+  }, [checkUserAuth]);
+
+  const logout = useCallback(async (shouldRedirect = true) => {
     setUser(null);
     setIsAuthenticated(false);
-    
-    if (shouldRedirect) {
-      // Use the SDK's logout method which handles token cleanup and redirect
-      base44.auth.logout(window.location.href);
-    } else {
-      // Just remove the token without redirect
-      base44.auth.logout();
-    }
-  };
+    await base44.auth.logout(shouldRedirect ? '/login' : undefined);
+  }, []);
 
-  const navigateToLogin = () => {
-    // Use the SDK's redirectToLogin method
-    base44.auth.redirectToLogin(window.location.href);
-  };
+  const navigateToLogin = useCallback(() => {
+    base44.auth.redirectToLogin(window.location.pathname);
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      isAuthenticated, 
+    <AuthContext.Provider value={{
+      user,
+      isAuthenticated,
       isLoadingAuth,
-      isLoadingPublicSettings,
       authError,
-      appPublicSettings,
       authChecked,
       logout,
       navigateToLogin,
       checkUserAuth,
-      checkAppState
     }}>
       {children}
     </AuthContext.Provider>

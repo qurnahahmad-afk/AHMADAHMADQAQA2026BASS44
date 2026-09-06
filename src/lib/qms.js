@@ -2,13 +2,14 @@ import { base44 } from "@/api/base44Client";
 
 // ---- Roles ----
 export const ROLES = [
-  "Agent",
-  "Quality Coach",
-  "Operation Team Leader",
-  "Quality Expert",
-  "Supervisor",
+  "Super Admin",
+  "Admin",
   "Manager",
-  "Administrator",
+  "Operations",
+  "Quality",
+  "Team Leader",
+  "Agent",
+  "Client/Read Only",
 ];
 
 // ---- Permissions (grouped) ----
@@ -31,42 +32,8 @@ export const ALL_PERMISSIONS = Object.values(PERMISSION_GROUPS).flat();
 // Default permissions per role (based on system experience).
 // Used when a user has no custom permissions set (empty array).
 export const DEFAULT_ROLE_PERMISSIONS = {
-  Agent: [],
-  "Quality Coach": [
-    "View Evaluations", "Create Evaluation", "Edit Evaluation", "Export Evaluations",
-    "View Coaching", "Create Coaching", "Conduct Coaching", "Edit Coaching", "Complete Coaching", "View Coaching SLA", "Export Coaching",
-    "View Calibration", "Conduct Calibration",
-    "View RF", "Conduct RF Coaching", "Conduct RF Assessment",
-    "View Sample Size", "View Program Randomization",
-    "View Reports", "Export Reports",
-    "View AI Analytics", "Run AI Analysis",
-  ],
-  "Operation Team Leader": [
-    "View Evaluations", "Export Evaluations",
-    "View Coaching", "Conduct Coaching", "View Coaching SLA",
-    "View RF", "Conduct RF Coaching",
-    "View Program Randomization",
-    "View Reports",
-  ],
-  "Quality Expert": [
-    "View Evaluations", "Create Evaluation", "Edit Evaluation", "Export Evaluations", "View Evaluation Audit",
-    "View Coaching", "Create Coaching", "Conduct Coaching", "Edit Coaching", "Complete Coaching", "View Coaching SLA", "Export Coaching",
-    "View Calibration", "Create Calibration", "Conduct Calibration", "Re-Calibrate", "Export Calibration",
-    "View RF", "Conduct RF Coaching", "Conduct RF Assessment", "Conduct Training", "Conduct Shadowing",
-    "View Exams", "Create Exam", "Edit Exam", "Publish Exam", "Assign Exam", "View Exam Results", "Grade Exam", "Export Exams",
-    "View Sample Size", "Create Sample Size", "Confirm Sample Size", "Upload Transactions", "Run Randomization", "Assign Transactions", "View Program Randomization",
-    "View Reports", "Create Reports", "Export Reports",
-    "View AI Analytics", "Run AI Analysis", "Export AI Analysis",
-  ],
-  Supervisor: [
-    "View Evaluations", "Export Evaluations",
-    "View Coaching", "View Coaching SLA", "Export Coaching",
-    "View Calibration",
-    "View RF",
-    "View Exams", "View Exam Results",
-    "View Program Randomization",
-    "View Reports", "Export Reports",
-  ],
+  "Super Admin": ALL_PERMISSIONS,
+  Admin: ALL_PERMISSIONS,
   Manager: [
     "View Users", "Export Users",
     "View Projects", "View All Projects",
@@ -80,7 +47,36 @@ export const DEFAULT_ROLE_PERMISSIONS = {
     "View AI Analytics", "Run AI Analysis", "Export AI Analysis",
     "View Audit Logs",
   ],
-  Administrator: ALL_PERMISSIONS,
+  Operations: [
+    "View Evaluations", "Export Evaluations",
+    "View Coaching", "View Coaching SLA",
+    "View Calibration",
+    "View RF",
+    "View Exams", "View Exam Results",
+    "View Program Randomization",
+    "View Reports", "Export Reports",
+  ],
+  Quality: [
+    "View Evaluations", "Create Evaluation", "Edit Evaluation", "Export Evaluations", "View Evaluation Audit",
+    "View Coaching", "Create Coaching", "Conduct Coaching", "Edit Coaching", "Complete Coaching", "View Coaching SLA", "Export Coaching",
+    "View Calibration", "Create Calibration", "Conduct Calibration", "Re-Calibrate", "Export Calibration",
+    "View RF", "Conduct RF Coaching", "Conduct RF Assessment", "Conduct Training", "Conduct Shadowing",
+    "View Exams", "Create Exam", "Edit Exam", "Publish Exam", "Assign Exam", "View Exam Results", "Grade Exam", "Export Exams",
+    "View Sample Size", "Create Sample Size", "Confirm Sample Size", "Upload Transactions", "Run Randomization", "Assign Transactions", "View Program Randomization",
+    "View Reports", "Create Reports", "Export Reports",
+    "View AI Analytics", "Run AI Analysis", "Export AI Analysis",
+  ],
+  "Team Leader": [
+    "View Evaluations", "Export Evaluations",
+    "View Coaching", "Conduct Coaching", "View Coaching SLA",
+    "View Calibration",
+    "View RF", "Conduct RF Coaching",
+    "View Exams", "View Exam Results",
+    "View Program Randomization",
+    "View Reports", "Export Reports",
+  ],
+  Agent: [],
+  "Client/Read Only": ["View Reports", "Export Reports"],
 };
 
 export function getDefaultPermissions(role) {
@@ -89,7 +85,7 @@ export function getDefaultPermissions(role) {
 
 export function hasPermission(profile, perm) {
   if (!profile) return false;
-  if (profile.role === "Administrator") return true;
+  if (profile.role === "Super Admin" || profile.role === "Admin") return true;
   const custom = profile.permissions || [];
   if (custom.length > 0) return custom.includes(perm);
   // Fall back to default role permissions when no custom permissions are set
@@ -432,7 +428,7 @@ export function formatDuration(seconds) {
 
 // Edit window by role: Coach = 24h, Manager = 20 days, Administrator = anytime.
 export function getEditWindowHours(role, settings) {
-  if (role === "Administrator") return Infinity;
+  if (role === "Super Admin" || role === "Admin") return Infinity;
   if (role === "Manager") return Number(settings?.manager_edit_window_days || 20) * 24;
   return Number(settings?.evaluation_edit_window_hours || 24);
 }
