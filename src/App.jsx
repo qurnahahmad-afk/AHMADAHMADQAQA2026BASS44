@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -41,7 +42,14 @@ import Performance from '@/pages/Performance';
 import CodePage from '@/pages/CodePage';
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, authError, navigateToLogin } = useAuth();
+  const { isLoadingAuth, authError, checkUserAuth } = useAuth();
+
+  useEffect(() => {
+    if (authError?.type === 'auth_required') {
+      const timer = setTimeout(() => checkUserAuth(), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [authError, checkUserAuth]);
 
   if (isLoadingAuth) {
     return (
@@ -52,8 +60,14 @@ const AuthenticatedApp = () => {
   }
 
   if (authError && authError.type === 'auth_required') {
-    navigateToLogin();
-    return null;
+    return (
+      <div className="fixed inset-0 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-sm text-slate-500">Connecting...</p>
+        </div>
+      </div>
+    );
   }
 
   return (

@@ -52,22 +52,14 @@ export const AuthProvider = ({ children }) => {
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       (async () => {
-        if (event === 'SIGNED_OUT' || !session) {
-          try {
-            await base44.auth.loginViaEmailPassword(AUTO_LOGIN_EMAIL, AUTO_LOGIN_PASSWORD);
-            const currentUser = await base44.auth.me();
-            setUser(currentUser);
-            setIsAuthenticated(true);
-          } catch (e) {
-            setUser(null);
-            setIsAuthenticated(false);
-          }
-        } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           try {
             const currentUser = await base44.auth.me();
             setUser(currentUser);
             setIsAuthenticated(true);
             setAuthError(null);
+            setAuthChecked(true);
+            setIsLoadingAuth(false);
           } catch (e) {
             // Profile might not be loaded yet
           }
