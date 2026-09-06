@@ -1,84 +1,45 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
-import { base44 } from '@/api/base44Client';
-import { supabase } from '@/lib/supabaseClient';
+import React, { createContext, useState, useContext, useCallback } from 'react';
 
 const AuthContext = createContext();
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoadingAuth, setIsLoadingAuth] = useState(true);
-  const [authError, setAuthError] = useState(null);
-  const [authChecked, setAuthChecked] = useState(false);
+const DEFAULT_USER = {
+  id: "auto-admin",
+  email: "admin@system.local",
+  full_name: "Administrator",
+  role: "Super Admin",
+  first_name: "Admin",
+  last_name: "User",
+  force_password_change: false,
+  profile: {
+    full_name: "Administrator",
+    role: "Super Admin",
+    status: "active",
+  },
+};
 
-  const AUTO_LOGIN_EMAIL = "ahmad.qurnah@crystel.co";
-  const AUTO_LOGIN_PASSWORD = "QMaster@2026!";
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(DEFAULT_USER);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const [isLoadingAuth, setIsLoadingAuth] = useState(false);
+  const [authError, setAuthError] = useState(null);
+  const [authChecked, setAuthChecked] = useState(true);
 
   const checkUserAuth = useCallback(async () => {
-    try {
-      setIsLoadingAuth(true);
-      setAuthError(null);
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        try {
-          await base44.auth.loginViaEmailPassword(AUTO_LOGIN_EMAIL, AUTO_LOGIN_PASSWORD);
-        } catch (loginErr) {
-          setUser(null);
-          setIsAuthenticated(false);
-          setAuthChecked(true);
-          setIsLoadingAuth(false);
-          setAuthError({ type: 'auth_required', message: loginErr.message || 'Auto-login failed' });
-          return;
-        }
-      }
-      const currentUser = await base44.auth.me();
-      setUser(currentUser);
-      setIsAuthenticated(true);
-      setAuthChecked(true);
-      setIsLoadingAuth(false);
-    } catch (error) {
-      setUser(null);
-      setIsAuthenticated(false);
-      setAuthChecked(true);
-      setIsLoadingAuth(false);
-      if (error?.status === 401 || error?.status === 403 || error?.message?.includes('not authenticated') || error?.message?.includes('Profile not found') || error?.message?.includes('inactive')) {
-        setAuthError({ type: 'auth_required', message: error.message || 'Authentication required' });
-      }
-    }
+    setUser(DEFAULT_USER);
+    setIsAuthenticated(true);
+    setAuthChecked(true);
+    setIsLoadingAuth(false);
+    setAuthError(null);
   }, []);
 
-  useEffect(() => {
-    checkUserAuth();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      (async () => {
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
-          try {
-            const currentUser = await base44.auth.me();
-            setUser(currentUser);
-            setIsAuthenticated(true);
-            setAuthError(null);
-            setAuthChecked(true);
-            setIsLoadingAuth(false);
-          } catch (e) {
-            // Profile might not be loaded yet
-          }
-        }
-      })();
-    });
-
-    return () => subscription.unsubscribe();
-  }, [checkUserAuth]);
-
-  const logout = useCallback(async (shouldRedirect = true) => {
-    setUser(null);
-    setIsAuthenticated(false);
-    await base44.auth.logout(shouldRedirect ? '/' : undefined);
+  const logout = useCallback(async () => {
+    setUser(DEFAULT_USER);
+    setIsAuthenticated(true);
   }, []);
 
   const navigateToLogin = useCallback(() => {
-    checkUserAuth();
-  }, [checkUserAuth]);
+    // No-op: authentication is disabled
+  }, []);
 
   return (
     <AuthContext.Provider value={{
