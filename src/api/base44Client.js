@@ -513,7 +513,7 @@ export const base44 = {
 
     redirectToLogin: (returnTo) => {
       if (isBrowser) {
-        window.location.href = "/login" + (returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "");
+        window.location.href = "/" + (returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : "");
       }
     },
 

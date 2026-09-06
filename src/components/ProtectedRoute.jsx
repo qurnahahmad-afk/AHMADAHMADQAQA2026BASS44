@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
 
 const DefaultFallback = () => (
@@ -9,8 +9,7 @@ const DefaultFallback = () => (
 );
 
 export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthenticatedElement }) {
-  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth, user } = useAuth();
-  const navigate = useNavigate();
+  const { isAuthenticated, isLoadingAuth, authChecked, authError, checkUserAuth } = useAuth();
 
   useEffect(() => {
     if (!authChecked && !isLoadingAuth) {
@@ -24,12 +23,6 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
 
   if (authError || !isAuthenticated) {
     return unauthenticatedElement;
-  }
-
-  // Force password change if admin set the flag
-  if (user?.force_password_change && window.location.pathname !== '/change-password') {
-    navigate('/change-password', { replace: true });
-    return null;
   }
 
   return <Outlet />;
