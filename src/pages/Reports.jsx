@@ -339,7 +339,7 @@ export default function Reports() {
               <Select value={groupBy} onValueChange={setGroupBy}>
                 <SelectTrigger className="h-9 w-48"><SelectValue placeholder="No grouping" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={null}>No grouping</SelectItem>
+                  <SelectItem value="">No grouping</SelectItem>
                   {allGroups.flatMap((g) => g.columns).map((c) => <SelectItem key={c.key} value={c.key}>{c.label}</SelectItem>)}
                 </SelectContent>
               </Select>

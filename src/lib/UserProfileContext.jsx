@@ -30,6 +30,7 @@ export function UserProfileProvider({ children }) {
         });
         setProfile(created);
       }
+      setLoading(false);
     } catch (e) {
       // Retry once after a short delay — handles transient API timing issues on first load
       if (retryCount < 2) {
@@ -37,7 +38,6 @@ export function UserProfileProvider({ children }) {
         return;
       }
       setProfile(null);
-    } finally {
       setLoading(false);
     }
   };

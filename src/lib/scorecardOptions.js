@@ -117,14 +117,14 @@ export const DSAT_L2 = [
   "Knowledge", "Skill_Issue", "Communication", "Agent_Behavior",
   "CST_Behavior", "System_Issue", "Process_Limitation",
 ];
-export const DSAT_L3_BY_L2 = RCA_L3_BY_L2;
+export const DSAT_L3_BY_L2 = JSON.parse(JSON.stringify(RCA_L3_BY_L2));
 
 export const REPEATED_INTERACTION_L1 = ["Agent", "Process", "Customer", "Technical"];
 export const REPEATED_INTERACTION_L2 = [
   "Knowledge", "Skill_Issue", "Communication", "Agent_Behavior",
   "CST_Behavior", "System_Issue", "Process_Limitation",
 ];
-export const REPEATED_INTERACTION_L3_BY_L2 = RCA_L3_BY_L2;
+export const REPEATED_INTERACTION_L3_BY_L2 = JSON.parse(JSON.stringify(RCA_L3_BY_L2));
 
 export const AHT_REASONS = [
   "Exceed timeline on hold or mute",
@@ -224,7 +224,6 @@ export const emptyMetadata = () => ({
   // Valid AHT (Screenshot 1)
   valid_aht: "",
   long_aht_reason: "",
-  aht_reason: "",
 
   // Transaction details
   transaction_date: "",
@@ -234,7 +233,7 @@ export const emptyMetadata = () => ({
   link: "",
 
   // Feedback & Verbatim (Screenshot 3)
-  customer_verbatim: "",
+  customer_verbatim_voc: "",
   comment: "",
   call_summary: "",
   feedback_to_agent: "",

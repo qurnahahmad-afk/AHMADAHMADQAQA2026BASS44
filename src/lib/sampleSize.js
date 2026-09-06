@@ -73,7 +73,7 @@ export function calculatePrecision(sampleSize, hpdPct, confidencePct) {
 // COPC precision guideline based on HPD range
 export function getRecommendedPrecision(hpdPct) {
   const h = Number(hpdPct) || 50;
-  if (h >= 50) return 4;
+  if (h >= 50) return 5;
   if (h >= 20) return 4;
   if (h >= 10) return 3;
   if (h >= 5) return 1.5;

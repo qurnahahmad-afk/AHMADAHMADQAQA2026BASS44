@@ -276,7 +276,8 @@ export default function Calibration() {
 
 function ConductCalibModal({ ce, versions, onClose, onSubmit }) {
   const [responses, setResponses] = useState(ce.responses || []);
-  const structure = defaultScorecardStructure();
+  const version = versions?.find((v) => v.active) || versions?.[0];
+  const structure = version?.structure || defaultScorecardStructure();
   const setResp = (attrId, value) => setResponses((rs) => {
     const ex = rs.find((r) => r.attribute_id === attrId);
     return ex ? rs.map((r) => (r.attribute_id === attrId ? { ...r, value } : r)) : [...rs, { attribute_id: attrId, value }];

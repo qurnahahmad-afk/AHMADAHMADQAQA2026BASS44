@@ -52,11 +52,23 @@ export default function CoachingDashboard() {
     if (fCoach && r.assigned_coach_id !== fCoach) return false;
     if (fLeader && !(r.team_leader_id === fLeader || r.assigned_coach_name?.toLowerCase().includes(fLeader.toLowerCase()))) return false;
     if (fDate) {
-      const d = r.completion_date ? new Date(r.completion_date).toISOString().slice(0, 10) : "";
-      if (d !== fDate) return false;
+      const d = r.completion_date ? new Date(r.completion_date) : null;
+      if (!d) return false;
+      const sel = new Date(fDate);
+      if (fDateMode === "Day") {
+        if (d.toISOString().slice(0, 10) !== fDate) return false;
+      } else if (fDateMode === "Week") {
+        const start = new Date(sel);
+        start.setDate(start.getDate() - start.getDay());
+        const end = new Date(start);
+        end.setDate(end.getDate() + 6);
+        if (d < start || d > end) return false;
+      } else if (fDateMode === "Month") {
+        if (d.getMonth() !== sel.getMonth() || d.getFullYear() !== sel.getFullYear()) return false;
+      }
     }
     return true;
-  }), [completed, fProject, fLob, fTask, fCoach, fLeader, fDate]);
+  }), [completed, fProject, fLob, fTask, fCoach, fLeader, fDate, fDateMode]);
 
   const withinSla = filtered.filter((r) => r.sla_status === "within_sla").length;
   const outsideSla = filtered.filter((r) => r.sla_status === "outside_sla" || r.sla_status === "overdue").length;

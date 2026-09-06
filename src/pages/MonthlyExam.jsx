@@ -285,11 +285,24 @@ function ExamModal({ projects, lobs, agents, onClose, onSave }) {
 function TakeExam({ exam, attempt, onClose, onSubmit }) {
   const [responses, setResponses] = useState([]);
   const [remaining, setRemaining] = useState((exam.duration_minutes || 30) * 60);
+  const [autoSubmit] = useState({ fn: null });
 
   useEffect(() => {
-    const t = setInterval(() => setRemaining((r) => Math.max(0, r - 1)), 1000);
+    const t = setInterval(() => {
+      setRemaining((r) => {
+        if (r <= 1) {
+          clearInterval(t);
+          if (autoSubmit.fn) autoSubmit.fn();
+          return 0;
+        }
+        return r - 1;
+      });
+    }, 1000);
     return () => clearInterval(t);
   }, []);
+
+  const handleSubmit = () => onSubmit(exam, attempt, responses);
+  autoSubmit.fn = handleSubmit;
 
   const setAns = (qid, answer) => setResponses((rs) => {
     const ex = rs.find((r) => r.question_id === qid);
@@ -314,9 +327,14 @@ function TakeExam({ exam, attempt, onClose, onSubmit }) {
                       ))}
                     </div>
                   )}
-                  {(q.type === "True/False" || q.type === "Yes/No") && (
+                  {q.type === "True/False" && (
                     <div className="flex gap-2">
                       {["True", "False"].map((v) => <button key={v} onClick={() => setAns(q.id, v)} className={`px-3 py-1 text-xs rounded-md border ${responses.find((r) => r.question_id === q.id)?.answer === v ? "bg-indigo-500 text-white border-indigo-500" : "bg-white border-slate-200"}`}>{v}</button>)}
+                    </div>
+                  )}
+                  {q.type === "Yes/No" && (
+                    <div className="flex gap-2">
+                      {["Yes", "No"].map((v) => <button key={v} onClick={() => setAns(q.id, v)} className={`px-3 py-1 text-xs rounded-md border ${responses.find((r) => r.question_id === q.id)?.answer === v ? "bg-indigo-500 text-white border-indigo-500" : "bg-white border-slate-200"}`}>{v}</button>)}
                     </div>
                   )}
                   {(q.type === "Short Answer" || q.type === "Numeric") && (
@@ -327,7 +345,7 @@ function TakeExam({ exam, attempt, onClose, onSubmit }) {
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => { if (confirm("Submit exam? You cannot modify answers after submission.")) onSubmit(exam, attempt, responses); }}>Submit Exam</Button>
+          <Button onClick={() => { if (confirm("Submit exam? You cannot modify answers after submission.")) handleSubmit(); }}>Submit Exam</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

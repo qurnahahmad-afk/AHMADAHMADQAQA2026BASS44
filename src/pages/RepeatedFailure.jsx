@@ -426,7 +426,7 @@ export default function RepeatedFailure() {
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div><span className="text-slate-500">Triggering Cases:</span> <span className="font-medium">{(selected.triggering_case_ids || []).join(", ") || "—"}</span></div>
                 <div><span className="text-slate-500">Error Types:</span> <span className="font-medium">{(selected.triggering_error_types || []).join(", ") || "—"}</span></div>
-                <div><span className="text-slate-500">Queue Status:</span> <span className="font-medium">{selected.queue_status.replace(/_/g, " ")}</span></div>
+                <div><span className="text-slate-500">Queue Status:</span> <span className="font-medium">{(selected.queue_status || "in_queue").replace(/_/g, " ")}</span></div>
                 <div><span className="text-slate-500">Assigned Coach:</span> <span className="font-medium">{selected.assigned_coach_name || "—"}</span></div>
               </div>
 
