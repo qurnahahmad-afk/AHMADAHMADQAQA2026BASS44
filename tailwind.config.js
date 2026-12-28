@@ -4,10 +4,17 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
+  		opacity: Object.fromEntries(Array.from({ length: 101 }, (_, i) => [i, `${i / 100}`])),
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',
   			sm: 'calc(var(--radius) - 4px)'
+  		},
+  		boxShadow: {
+  			card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06)',
+  			'card-hover': '0 6px 18px -8px rgb(15 23 42 / 0.18), 0 2px 6px -2px rgb(15 23 42 / 0.08)',
+  			nav: '0 24px 60px -32px rgb(2 6 23 / 0.55)',
+  			pop: '0 12px 32px -12px rgb(15 23 42 / 0.24), 0 2px 6px -2px rgb(15 23 42 / 0.08)'
   		},
   		colors: {
   			background: 'hsl(var(--background))',
@@ -40,6 +47,28 @@ module.exports = {
   				DEFAULT: 'hsl(var(--destructive))',
   				foreground: 'hsl(var(--destructive-foreground))'
   			},
+  			success: {
+  				DEFAULT: 'hsl(var(--success))',
+  				foreground: 'hsl(var(--success-foreground))'
+  			},
+  			warning: {
+  				DEFAULT: 'hsl(var(--warning))',
+  				foreground: 'hsl(var(--warning-foreground))'
+  			},
+  			info: {
+  				DEFAULT: 'hsl(var(--info))',
+  				foreground: 'hsl(var(--info-foreground))'
+  			},
+  			nav: {
+  				DEFAULT: 'hsl(var(--nav))',
+  				elevated: 'hsl(var(--nav-elevated))',
+  				foreground: 'hsl(var(--nav-foreground))',
+  				muted: 'hsl(var(--nav-muted))',
+  				border: 'hsl(var(--nav-border))',
+  				hover: 'hsl(var(--nav-hover))',
+  				active: 'hsl(var(--nav-active))',
+  				'active-foreground': 'hsl(var(--nav-active-foreground))'
+  			},
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
@@ -69,36 +98,17 @@ module.exports = {
   		},
   		keyframes: {
   			'accordion-down': {
-  				from: {
-  					height: '0'
-  				},
-  				to: {
-  					height: 'var(--radix-accordion-content-height)'
-  				}
+  				from: { height: '0' },
+  				to: { height: 'var(--radix-accordion-content-height)' }
   			},
   			'accordion-up': {
-  				from: {
-  					height: 'var(--radix-accordion-content-height)'
-  				},
-  				to: {
-  					height: '0'
-  				}
-  			},
-  			'flash': {
-  				'0%, 100%': {
-  					opacity: '1',
-  					'box-shadow': '0 0 0 0 rgba(244, 63, 94, 0.7)'
-  				},
-  				'50%': {
-  					opacity: '0.85',
-  					'box-shadow': '0 0 0 8px rgba(244, 63, 94, 0)'
-  				}
+  				from: { height: 'var(--radix-accordion-content-height)' },
+  				to: { height: '0' }
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'flash': 'flash 1s ease-in-out infinite'
+  			'accordion-up': 'accordion-up 0.2s ease-out'
   		}
   	}
   },
